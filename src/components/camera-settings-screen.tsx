@@ -1,6 +1,7 @@
 import { ArrowLeft, CameraOff } from 'lucide-react';
 import Webcam from 'react-webcam';
 import type { CameraErrorReason, CameraPermissionStatus } from '../types/photobooth';
+import { AppHeader } from './app-header';
 
 export interface CameraSettingsScreenProps {
 	permissionStatus: CameraPermissionStatus;
@@ -64,24 +65,23 @@ export const CameraSettingsScreen = ({
 	const errorCopy = getCameraErrorCopy(resolvedErrorReason);
 
 	return (
-		<div className="flex min-h-dvh flex-col bg-rb-surface-base text-rb-content-primary">
-			<header className="flex items-center justify-between gap-3 border-b-[3px] border-rb-black px-4 py-3 md:px-8 md:py-4">
-				<button
-					type="button"
-					onClick={onBack}
-					className="rb-btn rb-btn-secondary rb-btn-md shrink-0"
-				>
-					<ArrowLeft
-						size={18}
-						aria-hidden="true"
-					/>
-					<span>Kembali</span>
-				</button>
-
-				<h1 className="text-right font-display text-lg leading-none sm:text-2xl md:text-3xl">
-					Pilih Kamera
-				</h1>
-			</header>
+		<div className="flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary">
+			<AppHeader
+				title="Pilih Kamera"
+				left={
+					<button
+						type="button"
+						onClick={onBack}
+						className="rb-btn rb-btn-secondary rb-btn-md shrink-0"
+					>
+						<ArrowLeft
+							size={18}
+							aria-hidden="true"
+						/>
+						<span>Kembali</span>
+					</button>
+				}
+			/>
 
 			<main className="mx-auto flex w-full max-w-5xl flex-1 items-start px-4 py-6 sm:px-6 md:items-center md:py-10 lg:px-8">
 				<div className="grid w-full grid-cols-1 gap-6 md:grid-cols-12 md:gap-8 lg:gap-10">

@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
+import { AppHeader } from './components/app-header';
 import { CameraSettingsScreen } from './components/camera-settings-screen';
 import { StartScreen } from './components/start-screen';
 import { useCameraDevices } from './hooks/use-camera-devices';
@@ -39,24 +40,23 @@ const App = () => {
 		const activeDevice = devices.find((device) => device.deviceId === selectedDeviceId);
 
 		return (
-			<div className="flex min-h-dvh flex-col bg-rb-surface-base text-rb-content-primary">
-				<header className="flex items-center justify-between gap-3 border-b-[3px] border-rb-black px-4 py-3 md:px-8 md:py-4">
-					<button
-						type="button"
-						onClick={() => setActiveTab('start')}
-						className="rb-btn rb-btn-secondary rb-btn-md shrink-0"
-					>
-						<ArrowLeft
-							size={18}
-							aria-hidden="true"
-						/>
-						<span>Kembali</span>
-					</button>
-
-					<h1 className="text-right font-display text-lg leading-none sm:text-2xl md:text-3xl">
-						Pilih Frame
-					</h1>
-				</header>
+			<div className="flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary">
+				<AppHeader
+					title="Pilih Frame"
+					left={
+						<button
+							type="button"
+							onClick={() => setActiveTab('start')}
+							className="rb-btn rb-btn-secondary rb-btn-md shrink-0"
+						>
+							<ArrowLeft
+								size={18}
+								aria-hidden="true"
+							/>
+							<span>Kembali</span>
+						</button>
+					}
+				/>
 
 				<main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
 					<section className="rb-card w-full max-w-md text-center">
