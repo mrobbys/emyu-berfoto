@@ -43,7 +43,8 @@
 | `src/index.css`                             | Modify | Tambah base-layer `cursor: pointer` / `:disabled` `cursor: not-allowed` dan perbaiki `.rb-input:focus-visible` tanpa layout shift.                                          |
 | `src/types/photobooth.ts`                   | Create | Union type minimal Task 1 (`ActiveTab`, `CameraPermissionStatus`, `CameraErrorReason`).                                                                                     |
 | `src/hooks/use-camera-devices.ts`           | Create | Auto-prompt aman `<StrictMode>` & Firefox, manajemen `devices` & `selectedDeviceId`, `devicechange`, dan error handler runtime `<Webcam>`.                                  |
-| `src/components/start-screen.tsx`           | Create | Halaman 1 (`start`): header `EMYU BERFOTO`, tombol ikon kamera 2-warna + `.rb-tooltip`, crest `logo-emyu.png`, `Mulai Berfoto`, `Setting Kamera`.                           |
+| `src/components/app-header.tsx`             | Create | Header terpadu `sticky top-0 z-20` lintas tab dengan tinggi minimum seragam (`min-h-12`) dan gaya `<h1>` konsisten.                                                         |
+| `src/components/start-screen.tsx`           | Create | Halaman 1 (`start`): `<AppHeader>` `EMYU BERFOTO` + tombol ikon kamera 2-warna + `.rb-tooltip`, crest `logo-emyu.png`, `Mulai Berfoto`, `Setting Kamera`.                   |
 | `src/components/camera-settings-screen.tsx` | Create | Halaman 2 (`camera`): header `Kembali` + `Pilih Kamera`, layout responsif Preview Kamera (atas di mobile, kiri di tablet/desktop) + Daftar Kamera `<select>` + 4 state UI.  |
 | `src/app.tsx`                               | Modify | Ganti placeholder smoke-test gelap dengan orkestrator `activeTab`, `useCameraDevices()`, `StartScreen`, `CameraSettingsScreen`, dan placeholder sementara `'select-frame'`. |
 
@@ -182,9 +183,9 @@ Aturan yang dikunci:
 
 Detail yang dikunci dari spec:
 
-1. Root wrapper: `<div className="flex min-h-dvh flex-col bg-rb-surface-base text-rb-content-primary">`.
-2. `<header>` dengan border bawah `border-b-[3px] border-rb-black`, padding `px-4 py-3 md:px-8 md:py-4`, `flex items-center justify-between gap-4`:
-   - Kiri: `<h1 className="font-display text-xl leading-none tracking-tight sm:text-2xl md:text-3xl">EMYU BERFOTO</h1>`.
+1. Root wrapper: `<div className="flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary">`.
+2. `<AppHeader title="EMYU BERFOTO" titlePosition="left" right={...} />` (`sticky top-0 z-20 border-b-[3px] border-rb-black bg-rb-surface-base px-4 py-3 md:px-8 md:py-4`, baris `min-h-12`):
+   - Kiri: `<h1>EMYU BERFOTO</h1>` (`font-display text-lg leading-none tracking-tight sm:text-2xl md:text-3xl`).
    - Kanan: wrapper `<div className="group relative shrink-0">` berisi:
      - `<button type="button" onClick={onOpenCamera} aria-label={isCameraReady ? 'Kamera siap. Buka Setting Kamera' : 'Kamera belum aktif. Buka Setting Kamera'}>`
        - Ukuran wajib `h-11 w-11` (`44x44 px`), `inline-flex items-center justify-center border-2 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-rb-black`.
@@ -251,10 +252,8 @@ Buat helper privat (tidak diekspor agar lulus `react/only-export-components`) `g
 
 Detail yang dikunci dari spec:
 
-1. Root wrapper: `<div className="flex min-h-dvh flex-col bg-rb-surface-base text-rb-content-primary">`.
-2. `<header>` (`flex items-center justify-between gap-3 border-b-[3px] border-rb-black px-4 py-3 md:px-8 md:py-4`):
-   - Kiri: `<button type="button" onClick={onBack} className="rb-btn rb-btn-secondary rb-btn-md shrink-0">` berisi `<ArrowLeft size={18} aria-hidden="true" />` + `<span>Kembali</span>`.
-   - Kanan: `<h1 className="font-display text-right text-lg leading-none sm:text-2xl md:text-3xl">Pilih Kamera</h1>`.
+1. Root wrapper: `<div className="flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary">`.
+2. `<AppHeader title="Pilih Kamera" left={...} />` dengan tombol `← Kembali` (`.rb-btn rb-btn-secondary rb-btn-md shrink-0`) di prop `left`.
 3. `<main className="mx-auto flex w-full max-w-5xl flex-1 items-start px-4 py-6 sm:px-6 md:items-center md:py-10 lg:px-8">`:
    - Grid 3-band (`grid w-full grid-cols-1 gap-6 md:grid-cols-12 md:gap-8 lg:gap-10`):
    - **Kolom 1: Preview Kamera** (`min-w-0 md:col-span-7`):

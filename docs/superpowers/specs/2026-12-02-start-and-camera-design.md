@@ -90,6 +90,7 @@ index.html                                  [MODIFY] ubah lang="en" -> lang="id"
 src/index.css                               [MODIFY] tambah base cursor: pointer / not-allowed & focus-visible pada .rb-input
 src/types/photobooth.ts                     [NEW]    union type ActiveTab, CameraPermissionStatus, CameraErrorReason
 src/hooks/use-camera-devices.ts             [NEW]    auto-prompt, Firefox-safe enumerateDevices, devicechange, runtime error handler
+src/components/app-header.tsx             [NEW]    header sticky top-0 z-20 terpadu lintas layar
 src/components/start-screen.tsx             [NEW]    Halaman 1 (activeTab === 'start')
 src/components/camera-settings-screen.tsx   [NEW]    Halaman 2 (activeTab === 'camera')
 src/app.tsx                                 [MODIFY] orkestrator activeTab + hook kamera + placeholder 'select-frame'
@@ -154,10 +155,10 @@ Tipe yang belum dipakai di Task 1 (seperti frame, timer, filter) sengaja belum d
 
 **Struktur & Tata Letak:**
 
-- Kontainer halaman memakai `flex min-h-dvh flex-col bg-rb-surface-base text-rb-content-primary` (hindari `100vh`).
-- **Header (`<header>`):**
-  - Border bawah `3px solid #000000`, padding responsif (`px-4 py-3 md:px-8 md:py-4`), `flex items-center justify-between gap-4`.
-  - Kiri: `<h1>` bertuliskan **`EMYU BERFOTO`** (`font-display`, ukuran fluid/responsif seperti `text-xl sm:text-2xl md:text-3xl leading-none tracking-tight`, tanpa meluap di lebar `320px`).
+- Kontainer halaman memakai `flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary` (hindari `100vh` dan hindari `overflow-x-hidden` agar `sticky` header tetap aktif).
+- **Header (`<AppHeader>`):**
+  - Dirender lewat komponen bersama `src/components/app-header.tsx` (`sticky top-0 z-20 border-b-[3px] border-rb-black bg-rb-surface-base px-4 py-3 md:px-8 md:py-4`, baris dalam `flex min-h-12 items-center justify-between gap-3`) agar tinggi dan posisi menempel di atas seragam di semua tab.
+  - Kiri (`titlePosition="left"`): `<h1>` bertuliskan **`EMYU BERFOTO`** (`font-display text-lg leading-none tracking-tight sm:text-2xl md:text-3xl`).
   - Kanan: wrapper `relative group` berisi `<button type="button">` kotak `44x44 px` (`h-11 w-11`, `border-2`, `0px` radius, `focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-rb-black`):
     - Status siap (`permissionStatus === 'granted'`): ikon `Camera` (`size={22}`, `aria-hidden="true"`), border & warna `#008000`, hover/active inversi ke latar `#008000` dengan ikon `#FFFFFF`. `aria-label="Kamera siap. Buka Setting Kamera"`. Tooltip: `Kamera siap`.
     - Status belum aktif / pending / ditolak: ikon `CameraOff` (`size={22}`, `aria-hidden="true"`), border & warna `#FF0000`, hover/active inversi ke latar `#FF0000` dengan ikon `#FFFFFF`. `aria-label="Kamera belum aktif. Buka Setting Kamera"`. Tooltip: `Kamera belum aktif`.
@@ -184,11 +185,11 @@ Tipe yang belum dipakai di Task 1 (seperti frame, timer, filter) sengaja belum d
 
 **Struktur & Tata Letak:**
 
-- Kontainer halaman: `flex min-h-dvh flex-col bg-rb-surface-base text-rb-content-primary`.
-- **Header (`<header>`):**
-  - Border bawah `3px solid #000000`, padding responsif (`px-4 py-3 md:px-8 md:py-4`), `flex items-center justify-between gap-3`.
-  - Kiri: tombol **`Kembali`** (`<button type="button" onClick={onBack} className="rb-btn rb-btn-secondary rb-btn-md shrink-0">`) berisi ikon `ArrowLeft` (`size={18}`, `aria-hidden="true"`) + teks `Kembali`.
-  - Kanan: `<h1>` bertuliskan **`Pilih Kamera`** (`font-display text-right text-lg leading-none sm:text-2xl md:text-3xl`).
+- Kontainer halaman: `flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary`.
+- **Header (`<AppHeader>`):**
+  - Menggunakan komponen bersama `src/components/app-header.tsx` (`sticky top-0 z-20`, tinggi baris minimum `min-h-12`, border bawah `3px solid #000000`).
+  - Kiri (`left`): tombol **`Kembali`** (`<button type="button" onClick={onBack} className="rb-btn rb-btn-secondary rb-btn-md shrink-0">`) berisi ikon `ArrowLeft` (`size={18}`, `aria-hidden="true"`) + teks `Kembali`.
+  - Kanan (`title="Pilih Kamera"`): `<h1>` rata kanan dengan ukuran font seragam (`font-display text-lg leading-none tracking-tight sm:text-2xl md:text-3xl`).
 - **Konten Utama (`<main>`):**
   - `mx-auto flex w-full max-w-5xl flex-1 items-start px-4 py-6 sm:px-6 md:items-center md:py-10 lg:px-8`.
   - Grid responsif 3 rentang lebar (`grid w-full grid-cols-1 gap-6 md:grid-cols-12 md:gap-8 lg:gap-10`):
