@@ -1,0 +1,12 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"tabWidth": 2,
+	"singleQuote": true,
+	"jsxSingleQuote": false,
+	"singleAttributePerLine": true,
+	"ignorePatterns": [".design/**"],
+	"sortTailwindcss": {
+		"stylesheet": "./src/index.css"
+	}
+}
