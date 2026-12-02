@@ -113,6 +113,28 @@
 		font-size: 0.9375rem;
 		line-height: 1.5;
 	}
+
+	a[href],
+	button,
+	summary,
+	select,
+	label[for],
+	label:has(> input[type='checkbox'], > input[type='radio']),
+	[role='button'],
+	[role='link'],
+	[role='tab'],
+	[role='menuitem'],
+	[role='option'],
+	[role='switch'],
+	input[type='checkbox'],
+	input[type='radio'] {
+		cursor: pointer;
+	}
+
+	:disabled,
+	[aria-disabled='true'] {
+		cursor: not-allowed;
+	}
 }
 
 @layer components {
@@ -261,9 +283,9 @@
 		background-color: var(--color-rb-surface-hover);
 	}
 
-	.rb-input:focus {
-		border-width: var(--rb-border-heavy);
-		outline: none;
+	.rb-input:focus-visible {
+		outline: 3px solid var(--color-rb-black);
+		outline-offset: 2px;
 	}
 
 	.rb-input-error {
