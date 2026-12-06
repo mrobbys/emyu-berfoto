@@ -15,6 +15,7 @@ export interface FrameConfig {
 	id: string;
 	name: string;
 	imageUrl: string;
+	previewImageUrl?: string;
 	nativeWidth: number;
 	nativeHeight: number;
 	slots: readonly [FrameSlot, FrameSlot];

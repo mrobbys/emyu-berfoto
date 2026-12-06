@@ -86,7 +86,10 @@ export const SelectFrameScreen = ({
 								</span>
 							) : null}
 
-							<FramePreview frame={frame} />
+							<FramePreview
+								frame={frame}
+								imageVariant="preview"
+							/>
 						</label>
 					);
 				})}

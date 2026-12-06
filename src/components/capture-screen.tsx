@@ -348,6 +348,7 @@ export const CaptureScreen = ({
 							<FramePreview
 								frame={frame}
 								photos={photos}
+								imageVariant="preview"
 							/>
 						</div>
 

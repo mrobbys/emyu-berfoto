@@ -4,6 +4,7 @@ export interface FramePreviewProps {
 	frame: FrameConfig;
 	photos?: PhotoPair;
 	filterMode?: FilterMode;
+	imageVariant?: 'full' | 'preview';
 	className?: string;
 }
 
@@ -11,8 +12,11 @@ export const FramePreview = ({
 	frame,
 	photos,
 	filterMode = 'normal',
+	imageVariant = 'full',
 	className,
 }: FramePreviewProps) => {
+	const overlaySrc =
+		imageVariant === 'preview' ? (frame.previewImageUrl ?? frame.imageUrl) : frame.imageUrl;
 	return (
 		<div
 			className={
@@ -58,7 +62,7 @@ export const FramePreview = ({
 
 			{/* Let pointer events pass through the PNG overlay to the underlying radio label. */}
 			<img
-				src={frame.imageUrl}
+				src={overlaySrc}
 				alt={frame.name}
 				width={frame.nativeWidth}
 				height={frame.nativeHeight}
