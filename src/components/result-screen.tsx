@@ -1,7 +1,12 @@
 import { Camera, Download, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FilterMode, FrameConfig } from '../types/photobooth';
-import { applyBwFilterToDataUrl, buildExportFilename, exportNodeToJpeg } from '../utils/image';
+import {
+	buildExportFilename,
+	composeFrameToJpeg,
+	saveJpegResult,
+	type ComposedJpegResult,
+} from '../utils/image';
 import { Button } from './button';
 import { FramePreview } from './frame-preview';
 import { ScreenLayout } from './screen-layout';
@@ -18,13 +23,12 @@ export interface ResultScreenProps {
 	onRestart: () => void;
 }
 
-interface BwPhotoCache {
-	source0: string;
-	source1: string;
-	pair: readonly [string, string];
+interface ComposedCache {
+	key: string;
+	result: ComposedJpegResult;
 }
 
-type ExportStatus = 'idle' | 'exporting' | 'success' | 'error';
+type ExportStatus = 'idle' | 'exporting' | 'success' | 'shared' | 'error';
 
 export const ResultScreen = ({
 	frame,
@@ -34,43 +38,41 @@ export const ResultScreen = ({
 	onRetake,
 	onRestart,
 }: ResultScreenProps) => {
-	const exportStageRef = useRef<HTMLDivElement>(null);
-	const [bwCache, setBwCache] = useState<BwPhotoCache | null>(null);
+	const [composedCache, setComposedCache] = useState<ComposedCache | null>(null);
 	const [exportStatus, setExportStatus] = useState<ExportStatus>('idle');
 	const [lastFilename, setLastFilename] = useState<string>('');
 
 	const photo0 = photos[0];
 	const photo1 = photos[1];
+	const composeKey = `${frame.id}|${filter}|${photo0}|${photo1}`;
+	const activeComposed =
+		composedCache !== null && composedCache.key === composeKey ? composedCache.result : null;
 	const isExporting = exportStatus === 'exporting';
-	const activeBwPhotos =
-		bwCache !== null && bwCache.source0 === photo0 && bwCache.source1 === photo1
-			? bwCache.pair
-			: null;
 
 	useEffect(() => {
-		if (filter !== 'bw' || activeBwPhotos !== null) {
+		if (activeComposed !== null) {
 			return;
 		}
 
 		let cancelled = false;
 
-		void Promise.all([applyBwFilterToDataUrl(photo0), applyBwFilterToDataUrl(photo1)])
-			.then(([bw0, bw1]) => {
+		void composeFrameToJpeg({ frame, photos: [photo0, photo1], filter })
+			.then((result) => {
 				if (!cancelled) {
-					setBwCache({ source0: photo0, source1: photo1, pair: [bw0, bw1] });
+					setComposedCache({ key: composeKey, result });
 				}
 			})
 			.catch(() => {
-				// Retry on demand inside handleDownload if eager pre-bake fails.
+				// Retry on demand inside handleDownload if eager composition fails.
 			});
 
 		return () => {
 			cancelled = true;
 		};
-	}, [filter, photo0, photo1, activeBwPhotos]);
+	}, [frame, photo0, photo1, filter, composeKey, activeComposed]);
 
 	useEffect(() => {
-		if (exportStatus !== 'success') {
+		if (exportStatus !== 'success' && exportStatus !== 'shared') {
 			return;
 		}
 
@@ -94,41 +96,30 @@ export const ResultScreen = ({
 	};
 
 	const handleDownload = async () => {
-		if (isExporting || exportStageRef.current === null) {
+		if (isExporting) {
 			return;
 		}
 
 		setExportStatus('exporting');
+		const filename = buildExportFilename();
 
 		try {
-			if (filter === 'bw' && activeBwPhotos === null) {
-				const [bw0, bw1] = await Promise.all([
-					applyBwFilterToDataUrl(photo0),
-					applyBwFilterToDataUrl(photo1),
-				]);
-				setBwCache({ source0: photo0, source1: photo1, pair: [bw0, bw1] });
+			// Call saveJpegResult immediately inside the tap event when pre-rendered to keep iOS user activation.
+			const readyResult =
+				activeComposed ?? (await composeFrameToJpeg({ frame, photos: [photo0, photo1], filter }));
 
-				await new Promise<void>((resolve) => {
-					requestAnimationFrame(() => {
-						requestAnimationFrame(() => resolve());
-					});
-				});
+			if (activeComposed === null) {
+				setComposedCache({ key: composeKey, result: readyResult });
 			}
 
-			const stageNode = exportStageRef.current;
-			if (stageNode === null) {
-				throw new Error('Export stage unavailable');
+			const outcome = await saveJpegResult(readyResult, filename);
+			if (outcome === 'cancelled') {
+				setExportStatus('idle');
+				return;
 			}
-
-			const filename = buildExportFilename();
-			await exportNodeToJpeg(stageNode, {
-				width: frame.nativeWidth,
-				height: frame.nativeHeight,
-				filename,
-			});
 
 			setLastFilename(filename);
-			setExportStatus('success');
+			setExportStatus(outcome === 'shared' ? 'shared' : 'success');
 		} catch {
 			setExportStatus('error');
 		}
@@ -138,35 +129,27 @@ export const ResultScreen = ({
 		<ScreenLayout
 			title="Hasil Foto"
 			mainClassName="mx-auto w-full max-w-5xl items-start py-5 sm:py-6 md:items-center md:py-8 lg:px-8"
-			afterMain={
-				/* Keep the off-screen offset on an outer wrapper so toJpeg does not clone -9999px. */
-				<div
-					aria-hidden="true"
-					className="pointer-events-none fixed top-0 left-[-9999px] z-[-1] overflow-hidden"
-				>
-					<div
-						ref={exportStageRef}
-						style={{ width: frame.nativeWidth, height: frame.nativeHeight }}
-					>
-						<FramePreview
-							frame={frame}
-							photos={filter === 'bw' && activeBwPhotos !== null ? activeBwPhotos : photos}
-							filterMode="normal"
-						/>
-					</div>
-				</div>
-			}
 		>
 			<div className="grid w-full grid-cols-1 gap-6 md:grid-cols-12 md:items-center md:gap-8 lg:gap-10">
 				<section className="min-w-0 md:col-span-7">
 					<h2 className="rb-label mb-3 text-center">Hasil Foto</h2>
 
 					<div className="mx-auto w-full max-w-[340px] border-[5px] border-rb-black bg-rb-white p-2 sm:max-w-[380px] md:max-w-[min(100%,calc(76dvh*2/3))]">
-						<FramePreview
-							frame={frame}
-							photos={photos}
-							filterMode={filter}
-						/>
+						{activeComposed !== null ? (
+							<img
+								src={activeComposed.dataUrl}
+								alt={`Hasil foto ${frame.name}`}
+								width={frame.nativeWidth}
+								height={frame.nativeHeight}
+								className="block aspect-[2/3] w-full"
+							/>
+						) : (
+							<FramePreview
+								frame={frame}
+								photos={photos}
+								filterMode={filter}
+							/>
+						)}
 					</div>
 				</section>
 
@@ -253,13 +236,15 @@ export const ResultScreen = ({
 						>
 							Sedang menyiapkan file foto JPG...
 						</p>
-					) : exportStatus === 'success' ? (
+					) : exportStatus === 'success' || exportStatus === 'shared' ? (
 						<p
 							role="status"
 							aria-live="polite"
 							className="mt-3 border-2 border-rb-success bg-rb-white px-3 py-2 font-mono text-xs font-bold break-all text-rb-success"
 						>
-							Mengunduh foto: {lastFilename}
+							{exportStatus === 'shared'
+								? `Foto siap disimpan: ${lastFilename}`
+								: `Mengunduh foto: ${lastFilename}`}
 						</p>
 					) : exportStatus === 'error' ? (
 						<div
