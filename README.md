@@ -61,8 +61,11 @@ emyu-berfoto/
 ├── public/
 │   ├── favicon.png                       # Ikon tab browser (crest Manchester United)
 │   ├── frames/
-│   │   ├── frame-1.png                   # Overlay PNG transparan frame 1 (1200 x 1800 px)
-│   │   └── frame-2.png                   # Overlay PNG transparan frame 2 (1200 x 1800 px)
+│   │   ├── frame-1.png                   # Master overlay PNG transparan frame 1 (1200 x 1800 px)
+│   │   ├── frame-2.png                   # Master overlay PNG transparan frame 2 (1200 x 1800 px)
+│   │   └── previews/
+│   │       ├── frame-1.webp              # Preview WebP transparan frame 1 (720 x 1080 px) untuk Pilih Frame & Sesi Foto
+│   │       └── frame-2.webp              # Preview WebP transparan frame 2 (720 x 1080 px) untuk Pilih Frame & Sesi Foto
 │   └── sounds/
 │       ├── beep.wav                      # Efek suara hitung mundur per detik
 │       └── shutter.wav                   # Efek suara jepretan kamera
@@ -161,6 +164,7 @@ Aset visual frame dan efek suara bawaan di folder `public/` dibuat dengan bantua
 
 - `public/frames/frame-1.png` (`Old Trafford Matchday`, `1200 x 1800 px` PNG RGBA) dibuat melalui kombinasi generasi latar belakang di Antigravity dan skrip komposisi **Python Pillow (`PIL`)** untuk menggabungkan aset crest/stiker, tipografi `Archivo Black` dan `Space Mono`, papan skor `Man Utd 3 - 1 Coventry`, efek _sticker outline_ serta _drop shadow_, dan pemotongan lubang transparan presisi pada koordinat slot `920 x 690 px`.
 - `public/frames/frame-2.png` (`Champions Red & Gold`, `1200 x 1800 px` PNG RGBA) dibuat secara programatik lewat Antigravity dengan **Python Pillow (`PIL`)**, mencakup gradien latar _matte crimson_ ke marun, tekstur garis tipis (_pinstripe_), pola _halftone_ 45 derajat, komposisi aset stiker/emblem, dan pemotongan lubang transparan presisi pada koordinat slot `920 x 690 px`.
+- `public/frames/previews/frame-1.webp` dan `frame-2.webp` (`720 x 1080 px`, WebP RGBA kualitas `86`) diturunkan langsung dari masing-masing master PNG memakai **Python Pillow (`Image.Resampling.LANCZOS`)** untuk mempercepat muat pratinjau di layar Pilih Frame dan Sesi Foto (~94% lebih kecil dari PNG asli) sambil tetap memakai PNG master pada Hasil Foto dan ekspor `.jpg`.
 - `public/sounds/beep.wav` dan `public/sounds/shutter.wav` (16-bit PCM mono, `44100 Hz`) disintesis lewat Antigravity menggunakan skrip **Python** berbasis modul standar (`wave`, `struct`, `math`, `random`) untuk menghasilkan nada hitung mundur `880 Hz` (`120 ms`) dan simulasi suara rana kamera 2 tahap (`180 ms`).
 
 ## Cara Menambah Frame Baru
@@ -174,6 +178,7 @@ Siapkan file desain frame Anda dengan ketentuan berikut:
 | Parameter                      | Nilai Wajib / Rekomendasi                   | Penjelasan                                                                                                                                                                                                                                                                           |
 | ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Lokasi simpan**              | `public/frames/<nama-file>.png`             | Contoh: `public/frames/frame-3.png`. File di dalam `public/` otomatis dapat diakses melalui path `/frames/frame-3.png`.                                                                                                                                                              |
+| **Preview ringan (opsional)**  | `public/frames/previews/<nama-file>.webp`   | Disarankan buat versi WebP RGBA `720 x 1080 px` (kualitas `86`) dari PNG master agar halaman Pilih Frame dan Sesi Foto cepat dimuat. Jika dikosongkan, aplikasi otomatis memakai `imageUrl` PNG.                                                                                     |
 | **Format berkas**              | PNG transparan (RGBA 32-bit)                | Area tempat foto muncul **wajib benar-benar transparan** (_alpha_ `0%`), bukan kotak berwarna putih atau abu-abu. Di `FramePreview`, foto dirender pada lapisan `z-[1]` dan gambar frame PNG diletakkan di atasnya pada lapisan `z-[2]`.                                             |
 | **Ukuran kanvas native**       | `1200 x 1800 px` (rasio `2:3`)              | `FramePreview` memakai `aspect-[2/3]` dan panggung ekspor `.jpg` merender tepat pada ukuran `nativeWidth x nativeHeight`. Menjaga ukuran `1200 x 1800 px` memastikan hasil tajam saat dicetak maupun dibagikan.                                                                      |
 | **Jumlah lubang foto**         | Tepat **2 slot** (Pose 1 dan Pose 2)        | Tipe `FrameConfig.slots` saat ini berbentuk tuple `readonly [FrameSlot, FrameSlot]` yang dikunci untuk 2 pose.                                                                                                                                                                       |
@@ -214,14 +219,15 @@ Seluruh daftar frame didaftarkan pada array `FRAMES` di `src/constants/frames.ts
 
 #### Key pada objek `FrameConfig` (setiap item di array `FRAMES`)
 
-| Key            | Tipe                              | Wajib | Fungsi                                                                                                                                                                              |
-| -------------- | --------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`           | `string`                          | Ya    | Pengenal unik frame (contoh: `'frame-3'`). Digunakan sebagai `key` React, `value` radio pilihan, dan state `selectedFrameId`. Tidak boleh sama dengan frame lain.                   |
-| `name`         | `string`                          | Ya    | Nama deskriptif frame (contoh: `'Stretford End Classic'`). Digunakan pada atribut `alt` gambar frame/foto dan `aria-label` aksesibilitas saat memilih frame.                        |
-| `imageUrl`     | `string`                          | Ya    | Path publik file PNG diawali garis miring `/` (contoh: `'/frames/frame-3.png'`). Harus cocok persis dengan nama file di `public/frames/`.                                           |
-| `nativeWidth`  | `number`                          | Ya    | Lebar asli gambar PNG dalam piksel (contoh: `FRAME_NATIVE_SIZE.width` atau `1200`). Dipakai untuk menghitung persentase posisi slot horizontal dan lebar file `.jpg` hasil ekspor.  |
-| `nativeHeight` | `number`                          | Ya    | Tinggi asli gambar PNG dalam piksel (contoh: `FRAME_NATIVE_SIZE.height` atau `1800`). Dipakai untuk menghitung persentase posisi slot vertikal dan tinggi file `.jpg` hasil ekspor. |
-| `slots`        | `readonly [FrameSlot, FrameSlot]` | Ya    | Array tuple berisi tepat 2 objek `FrameSlot`. Indeks `0` menentukan area Pose 1 dan indeks `1` menentukan area Pose 2.                                                              |
+| Key               | Tipe                              | Wajib | Fungsi                                                                                                                                                                              |
+| ----------------- | --------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`              | `string`                          | Ya    | Pengenal unik frame (contoh: `'frame-3'`). Digunakan sebagai `key` React, `value` radio pilihan, dan state `selectedFrameId`. Tidak boleh sama dengan frame lain.                   |
+| `name`            | `string`                          | Ya    | Nama deskriptif frame (contoh: `'Stretford End Classic'`). Digunakan pada atribut `alt` gambar frame/foto dan `aria-label` aksesibilitas saat memilih frame.                        |
+| `imageUrl`        | `string`                          | Ya    | Path publik file PNG master diawali garis miring `/` (contoh: `'/frames/frame-3.png'`). Dipakai pada layar Hasil Foto dan panggung ekspor `.jpg` `1200 x 1800 px`.                  |
+| `previewImageUrl` | `string`                          | Tidak | Path publik file WebP preview ringan (contoh: `'/frames/previews/frame-3.webp'`). Dipakai di layar Pilih Frame dan Sesi Foto; otomatis jatuh balik ke `imageUrl` bila tidak diisi.  |
+| `nativeWidth`     | `number`                          | Ya    | Lebar asli gambar PNG dalam piksel (contoh: `FRAME_NATIVE_SIZE.width` atau `1200`). Dipakai untuk menghitung persentase posisi slot horizontal dan lebar file `.jpg` hasil ekspor.  |
+| `nativeHeight`    | `number`                          | Ya    | Tinggi asli gambar PNG dalam piksel (contoh: `FRAME_NATIVE_SIZE.height` atau `1800`). Dipakai untuk menghitung persentase posisi slot vertikal dan tinggi file `.jpg` hasil ekspor. |
+| `slots`           | `readonly [FrameSlot, FrameSlot]` | Ya    | Array tuple berisi tepat 2 objek `FrameSlot`. Indeks `0` menentukan area Pose 1 dan indeks `1` menentukan area Pose 2.                                                              |
 
 #### Key pada objek `FrameSlot` (setiap item di dalam `slots`)
 
@@ -244,6 +250,7 @@ export const FRAMES: readonly FrameConfig[] = [
 		id: 'frame-1',
 		name: 'Old Trafford Matchday',
 		imageUrl: '/frames/frame-1.png',
+		previewImageUrl: '/frames/previews/frame-1.webp',
 		nativeWidth: FRAME_NATIVE_SIZE.width,
 		nativeHeight: FRAME_NATIVE_SIZE.height,
 		slots: DEFAULT_FRAME_SLOTS,
@@ -252,6 +259,7 @@ export const FRAMES: readonly FrameConfig[] = [
 		id: 'frame-2',
 		name: 'Champions Red & Gold',
 		imageUrl: '/frames/frame-2.png',
+		previewImageUrl: '/frames/previews/frame-2.webp',
 		nativeWidth: FRAME_NATIVE_SIZE.width,
 		nativeHeight: FRAME_NATIVE_SIZE.height,
 		slots: DEFAULT_FRAME_SLOTS,
@@ -260,6 +268,7 @@ export const FRAMES: readonly FrameConfig[] = [
 		id: 'frame-3',
 		name: 'Stretford End Classic',
 		imageUrl: '/frames/frame-3.png',
+		previewImageUrl: '/frames/previews/frame-3.webp',
 		nativeWidth: FRAME_NATIVE_SIZE.width,
 		nativeHeight: FRAME_NATIVE_SIZE.height,
 		slots: DEFAULT_FRAME_SLOTS,
@@ -276,6 +285,7 @@ Jika desain frame baru memiliki posisi atau ukuran lubang yang berbeda (misalnya
 	id: 'frame-4',
 	name: 'Theatre of Dreams Poster',
 	imageUrl: '/frames/frame-4.png',
+	previewImageUrl: '/frames/previews/frame-4.webp',
 	nativeWidth: 1200,
 	nativeHeight: 1800,
 	slots: [
