@@ -1,12 +1,18 @@
-import type { FrameConfig, PhotoPair } from '../types/photobooth';
+import type { FilterMode, FrameConfig, PhotoPair } from '../types/photobooth';
 
 export interface FramePreviewProps {
 	frame: FrameConfig;
 	photos?: PhotoPair;
+	filterMode?: FilterMode;
 	className?: string;
 }
 
-export const FramePreview = ({ frame, photos, className }: FramePreviewProps) => {
+export const FramePreview = ({
+	frame,
+	photos,
+	filterMode = 'normal',
+	className,
+}: FramePreviewProps) => {
 	return (
 		<div
 			className={
@@ -35,7 +41,11 @@ export const FramePreview = ({ frame, photos, className }: FramePreviewProps) =>
 								alt={`${frame.name} pose ${index + 1}`}
 								width={slot.width}
 								height={slot.height}
-								className="h-full w-full object-cover"
+								className={
+									filterMode === 'bw'
+										? 'h-full w-full object-cover contrast-[1.08] grayscale'
+										: 'h-full w-full object-cover'
+								}
 							/>
 						) : (
 							<span className="font-mono text-xs font-bold tracking-wider text-rb-content-secondary uppercase sm:text-sm">
