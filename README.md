@@ -28,12 +28,11 @@ Aplikasi web photo booth bertema Manchester United yang berjalan 100% di sisi kl
 
 ### Dependencies Aplikasi
 
-| Package         | Versi (`package.json`) | Kegunaan di Proyek                                                                          |
-| --------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
-| `react-webcam`  | `^7.2.0`               | Menampilkan aliran video kamera dan memilih perangkat lewat `videoConstraints`              |
-| `html-to-image` | `^1.11.13`             | Merender komposisi panggung ekspor `1200 x 1800 px` menjadi berkas `.jpg` (`toJpeg`)        |
-| `lucide-react`  | `^1.83.0`              | Kumpulan ikon antarmuka (`Camera`, `ArrowLeft`, `Download`, `Maximize2`, `Minimize2`, dll.) |
-| `use-sound`     | `^5.0.0`               | Memutar efek audio hitung mundur (`beep.wav`) dan jepretan kamera (`shutter.wav`)           |
+| Package        | Versi (`package.json`) | Kegunaan di Proyek                                                                          |
+| -------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
+| `react-webcam` | `^7.2.0`               | Menampilkan aliran video kamera dan memilih perangkat lewat `videoConstraints`              |
+| `lucide-react` | `^1.83.0`              | Kumpulan ikon antarmuka (`Camera`, `ArrowLeft`, `Download`, `Maximize2`, `Minimize2`, dll.) |
+| `use-sound`    | `^5.0.0`               | Memutar efek audio hitung mundur (`beep.wav`) dan jepretan kamera (`shutter.wav`)           |
 
 ### Tooling dan Pengembangan
 
@@ -94,7 +93,7 @@ emyu-berfoto/
 │   │   └── photobooth.ts                 # Definisi tipe TypeScript global (ActiveTab, FrameConfig, FrameSlot, dll.)
 │   ├── utils/
 │   │   ├── camera-error.ts               # Pemetaan pesan error kamera ramah pengguna dalam Bahasa Indonesia
-│   │   └── image.ts                      # Center-crop 4:3 (920 x 690 px), pre-bake filter Hitam Putih, dan ekspor JPG
+│   │   └── image.ts                      # Center-crop 4:3, komposisi Canvas 2D (1200 x 1800 px), filter B&W, dan simpan JPG
 │   ├── app.tsx                           # Komponen root pengelola state global dan perpindahan 5 layar
 │   ├── index.css                         # Token tema Tailwind v4 dan primitif kelas RawBlock (.rb-btn, .rb-chip, .rb-card)
 │   └── main.tsx                          # Entry point React DOM
@@ -154,8 +153,9 @@ pnpm dev
 
 ## Catatan Privasi dan Dukungan Browser
 
-- Seluruh tangkapan kamera, pemotongan gambar, penerapan filter Hitam Putih, dan pembuatan berkas `.jpg` diproses langsung di memori browser (100% _client-side_). Tidak ada foto yang diunggah atau disimpan ke server mana pun.
+- Seluruh tangkapan kamera, pemotongan gambar, penerapan filter Hitam Putih, dan pembuatan berkas `.jpg` diproses langsung di memori browser lewat HTML5 Canvas 2D API (100% _client-side_). Tidak ada foto yang diunggah atau disimpan ke server mana pun.
 - API kamera (`navigator.mediaDevices.getUserMedia`) hanya diizinkan oleh browser saat aplikasi dibuka melalui `https://` atau `http://localhost`.
+- Pada Desktop dan Android, tombol `Download Foto` langsung mengunduh berkas `.jpg` lewat Blob URL. Pada iPhone/iPad (Safari iOS dan Chrome iOS), tombol membuka Share Sheet native (`navigator.share`) agar pengguna dapat mengetuk **Simpan Gambar** langsung ke Galeri Foto, selain tetap mendukung tekan-tahan pada gambar pratinjau hasil.
 - Tombol `Layar Penuh` di Layar Awal hanya dirender jika browser mendukung Fullscreen API (`document.fullscreenEnabled` / `webkitFullscreenEnabled`). Pada browser yang tidak mendukung seperti Safari di iPhone, tombol otomatis tidak ditampilkan.
 
 ## Pembuatan Aset Bawaan

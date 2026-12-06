@@ -17,7 +17,7 @@ Aplikasi web MVP Photo Booth bertema Manchester United (**100% client-side**, pu
 - **Modular Structure:** Pisahkan implementasi fitur secara rapi di `src/` (`components/`, `hooks/`, `constants/`, `utils/`, `types/`) — jangan menumpuk seluruh logika dan komponen di `src/app.tsx`. Gunakan penamaan file `kebab-case`.
 - **TypeScript & Linter:** Patuhi aturan `tsconfig.app.json` (`verbatimModuleSyntax` → pakai `import type`, `erasableSyntaxOnly` → tanpa `enum`, pakai union/`as const`) dan `react/only-export-components` di `.oxlintrc.json`.
 - **Aset Statis Final:** Frame PNG transparan (`public/frames/frame-1.png`, `public/frames/frame-2.png`) dan efek suara (`public/sounds/beep.wav`, `public/sounds/shutter.wav`) sudah final; jangan menimpa atau menghapus aset tersebut tanpa instruksi eksplisit.
-- **Library Pilihan:** Utamakan `react-webcam`, `html-to-image`, `lucide-react`, dan `use-sound`. Ekspor akhir wajib format `.jpg` pada resolusi native frame (`1200 × 1800 px`).
+- **Library Pilihan:** Utamakan `react-webcam`, `lucide-react`, dan `use-sound`. Komposisi dan ekspor akhir `.jpg` pada resolusi native frame (`1200 × 1800 px`) menggunakan HTML5 Canvas 2D API native (ditambah Web Share API pada iOS).
 
 ## Context Pointers (Read When Needed)
 
