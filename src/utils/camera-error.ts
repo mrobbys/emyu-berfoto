@@ -16,7 +16,7 @@ export const getCameraErrorCopy = (reason: CameraErrorReason | null): CameraErro
 			return {
 				title: 'Izin kamera ditolak',
 				description:
-					'Aktifkan izin kamera melalui ikon kamera atau gembok di address bar browser, lalu muat ulang (reload) halaman ini.',
+					'Silakan aktifkan izin kamera melalui pengaturan browser, lalu muat ulang (reload) halaman ini.',
 			};
 		case 'in-use':
 			return {
@@ -28,7 +28,7 @@ export const getCameraErrorCopy = (reason: CameraErrorReason | null): CameraErro
 			return {
 				title: 'Browser tidak mendukung akses kamera',
 				description:
-					'Buka aplikasi ini melalui HTTPS atau localhost pada browser modern (Firefox, Chrome, Edge, atau Safari).',
+					'Browser yang anda gunakan tidak mendukung akses kamera, silakan gunakan browser lain.',
 			};
 		default:
 			return {
