@@ -21,3 +21,9 @@ export interface FrameConfig {
 }
 
 export type PhotoPair = readonly [string | null, string | null];
+
+export type DelaySeconds = 3 | 5 | 10;
+
+export type PhotoSlotIndex = 0 | 1;
+
+export type CapturePhase = 'idle' | 'countdown' | 'intermission';

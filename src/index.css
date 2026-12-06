@@ -347,6 +347,22 @@
 		color: var(--color-rb-white);
 	}
 
+	.rb-chip:hover:not(:disabled):not([data-active='true']) {
+		background-color: var(--color-rb-surface-hover);
+	}
+
+	.rb-chip:focus-visible {
+		outline: 3px solid var(--color-rb-black);
+		outline-offset: 2px;
+	}
+
+	.rb-chip:disabled {
+		background-color: var(--color-rb-surface-sunken);
+		color: var(--color-rb-content-tertiary);
+		border-color: var(--color-rb-border-disabled);
+		cursor: not-allowed;
+	}
+
 	.rb-status {
 		display: inline-flex;
 		align-items: center;
