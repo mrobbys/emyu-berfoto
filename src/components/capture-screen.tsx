@@ -12,9 +12,11 @@ import type {
 } from '../types/photobooth';
 import { getCameraErrorCopy } from '../utils/camera-error';
 import { captureVideoFrame } from '../utils/image';
-import { AppHeader } from './app-header';
+import { Button } from './button';
 import { FlashOverlay } from './flash-overlay';
 import { FramePreview } from './frame-preview';
+import { ScreenLayout } from './screen-layout';
+import { ToggleChip } from './toggle-chip';
 
 const DELAY_OPTIONS: readonly DelaySeconds[] = [3, 5, 10];
 
@@ -113,282 +115,271 @@ export const CaptureScreen = ({
 					: 'POSE 2/2';
 
 	return (
-		<div className="flex min-h-dvh flex-col overflow-x-clip bg-rb-surface-base text-rb-content-primary">
-			<AppHeader
-				title="Sesi Foto"
-				left={
-					<button
-						type="button"
-						onClick={onChangeFrame}
-						disabled={isCapturing}
-						className="rb-btn rb-btn-secondary rb-btn-md shrink-0"
-					>
-						<ArrowLeft
-							size={18}
-							aria-hidden="true"
-						/>
-						<span>Ganti Frame</span>
-					</button>
-				}
-			/>
-
-			<main className="mx-auto flex w-full max-w-xl flex-1 items-start px-4 py-5 sm:max-w-2xl sm:px-6 lg:max-w-7xl lg:items-center lg:px-8 lg:py-8">
-				<p
-					role="status"
-					aria-live="polite"
-					aria-atomic="true"
-					className="sr-only"
+		<ScreenLayout
+			title="Sesi Foto"
+			headerLeft={
+				<Button
+					variant="secondary"
+					size="md"
+					onClick={onChangeFrame}
+					disabled={isCapturing}
+					className="shrink-0"
 				>
-					{announcement}
-				</p>
+					<ArrowLeft
+						aria-hidden="true"
+						className="h-4 w-4 shrink-0 md:h-[18px] md:w-[18px]"
+					/>
+					<span>Ganti Frame</span>
+				</Button>
+			}
+			mainClassName="mx-auto w-full max-w-xl items-start py-5 sm:max-w-2xl lg:max-w-7xl lg:items-center lg:px-8 lg:py-8"
+		>
+			<p
+				role="status"
+				aria-live="polite"
+				aria-atomic="true"
+				className="sr-only"
+			>
+				{announcement}
+			</p>
 
-				{/* Keep mobile priority order in DOM and reorder into 3:6:3 columns on desktop. */}
-				<div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-					<section className="min-w-0 lg:order-2 lg:col-span-6">
-						{isPending ? (
-							<div
-								role="status"
-								aria-live="polite"
-								className="flex aspect-[4/3] w-full items-center justify-center border-[5px] border-rb-black bg-rb-surface-sunken p-6 text-center"
-							>
-								<p className="font-mono text-sm font-bold text-rb-content-primary">
-									Meminta izin akses kamera...
-								</p>
-							</div>
-						) : isCameraReady ? (
-							<div className="relative aspect-[4/3] w-full overflow-hidden border-[5px] border-rb-black bg-rb-black">
-								<Webcam
-									ref={webcamRef}
-									key={activeDeviceKey}
-									audio={false}
-									mirrored={isMirrored}
-									videoConstraints={
-										selectedDeviceId
-											? {
-													deviceId: { exact: selectedDeviceId },
-													aspectRatio: 4 / 3,
-												}
-											: { aspectRatio: 4 / 3 }
-									}
-									onUserMedia={() => setReadyDeviceKey(activeDeviceKey)}
-									onUserMediaError={handleWebcamError}
-									className="h-full w-full object-cover"
-								/>
+			{/* Keep mobile priority order in DOM and reorder into 3:6:3 columns on desktop. */}
+			<div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+				<section className="min-w-0 lg:order-2 lg:col-span-6">
+					{isPending ? (
+						<div
+							role="status"
+							aria-live="polite"
+							className="flex aspect-[4/3] w-full items-center justify-center border-[5px] border-rb-black bg-rb-surface-sunken p-6 text-center"
+						>
+							<p className="font-mono text-sm font-bold text-rb-content-primary">
+								Meminta izin akses kamera...
+							</p>
+						</div>
+					) : isCameraReady ? (
+						<div className="relative aspect-[4/3] w-full overflow-hidden border-[5px] border-rb-black bg-rb-black">
+							<Webcam
+								ref={webcamRef}
+								key={activeDeviceKey}
+								audio={false}
+								mirrored={isMirrored}
+								videoConstraints={
+									selectedDeviceId
+										? {
+												deviceId: { exact: selectedDeviceId },
+												aspectRatio: 4 / 3,
+											}
+										: { aspectRatio: 4 / 3 }
+								}
+								onUserMedia={() => setReadyDeviceKey(activeDeviceKey)}
+								onUserMediaError={handleWebcamError}
+								className="h-full w-full object-cover"
+							/>
 
-								<span className="pointer-events-none absolute top-3 right-3 z-10 border-2 border-rb-white bg-rb-black px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-rb-white uppercase">
-									{badgeLabel}
-								</span>
+							<span className="pointer-events-none absolute top-3 right-3 z-10 border-2 border-rb-white bg-rb-black px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-rb-white uppercase">
+								{badgeLabel}
+							</span>
 
-								{phase === 'countdown' && countdownValue !== null ? (
-									<div
-										aria-hidden="true"
-										className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
-									>
-										<div className="min-w-[116px] border-[5px] border-rb-white bg-rb-black px-7 py-4 text-center sm:min-w-[140px]">
-											<span className="font-display text-7xl leading-none text-rb-white sm:text-8xl">
-												{countdownValue}
-											</span>
-										</div>
-									</div>
-								) : phase === 'intermission' ? (
-									<div
-										aria-hidden="true"
-										className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4"
-									>
-										<div className="border-[3px] border-rb-white bg-rb-black px-5 py-3 text-center">
-											<span className="font-display text-xl tracking-wider text-rb-white uppercase sm:text-2xl">
-												SIAP POSE {(activeSlot ?? 1) + 1}...
-											</span>
-										</div>
-									</div>
-								) : null}
-
-								<FlashOverlay active={isFlashing} />
-							</div>
-						) : (
-							<div
-								role="alert"
-								className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-4 border-[5px] border-rb-error bg-rb-white p-6 text-center"
-							>
-								<CameraOff
-									size={36}
+							{phase === 'countdown' && countdownValue !== null ? (
+								<div
 									aria-hidden="true"
-									className="shrink-0 text-rb-error"
+									className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+								>
+									<div className="min-w-[116px] border-[5px] border-rb-white bg-rb-black px-7 py-4 text-center sm:min-w-[140px]">
+										<span className="font-display text-7xl leading-none text-rb-white sm:text-8xl">
+											{countdownValue}
+										</span>
+									</div>
+								</div>
+							) : phase === 'intermission' ? (
+								<div
+									aria-hidden="true"
+									className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4"
+								>
+									<div className="border-[3px] border-rb-white bg-rb-black px-5 py-3 text-center">
+										<span className="font-display text-xl tracking-wider text-rb-white uppercase sm:text-2xl">
+											SIAP POSE {(activeSlot ?? 1) + 1}...
+										</span>
+									</div>
+								</div>
+							) : null}
+
+							<FlashOverlay active={isFlashing} />
+						</div>
+					) : (
+						<div
+							role="alert"
+							className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-4 border-[5px] border-rb-error bg-rb-white p-6 text-center"
+						>
+							<CameraOff
+								size={36}
+								aria-hidden="true"
+								className="shrink-0 text-rb-error"
+							/>
+							<p className="text-lg font-bold text-rb-error">{errorCopy.title}</p>
+							<p className="max-w-md text-sm text-rb-content-primary">{errorCopy.description}</p>
+						</div>
+					)}
+
+					<div className="mt-4 flex flex-col gap-3">
+						{isCapturing ? (
+							<Button
+								variant="destructive"
+								size="lg"
+								onClick={() => cancel(false)}
+								className="w-full"
+							>
+								<X
+									aria-hidden="true"
+									className="h-[18px] w-[18px] shrink-0 lg:h-5 lg:w-5"
 								/>
-								<p className="text-lg font-bold text-rb-error">{errorCopy.title}</p>
-								<p className="max-w-md text-sm text-rb-content-primary">{errorCopy.description}</p>
-							</div>
+								<span>Batalkan</span>
+							</Button>
+						) : filledCount < 2 ? (
+							<Button
+								variant="primary"
+								size="lg"
+								onClick={() => startAutoCapture(photos)}
+								disabled={!canCapture}
+								className="w-full"
+							>
+								<Camera
+									aria-hidden="true"
+									className="h-[18px] w-[18px] shrink-0 lg:h-5 lg:w-5"
+								/>
+								<span>Ambil Foto {filledCount}/2</span>
+							</Button>
+						) : (
+							<Button
+								variant="secondary"
+								size="lg"
+								onClick={() => startAutoCapture(photos)}
+								disabled={!canCapture}
+								className="w-full"
+							>
+								<RotateCcw
+									aria-hidden="true"
+									className="h-[18px] w-[18px] shrink-0 lg:h-5 lg:w-5"
+								/>
+								<span>Foto Ulang Semua</span>
+							</Button>
 						)}
 
-						<div className="mt-4 flex flex-col gap-3">
-							{isCapturing ? (
-								<button
-									type="button"
-									onClick={() => cancel(false)}
-									className="rb-btn rb-btn-destructive rb-btn-lg w-full"
-								>
-									<X
-										size={20}
-										aria-hidden="true"
-									/>
-									<span>Batalkan</span>
-								</button>
-							) : filledCount < 2 ? (
-								<button
-									type="button"
-									onClick={() => startAutoCapture(photos)}
-									disabled={!canCapture}
-									className="rb-btn rb-btn-primary rb-btn-lg w-full"
-								>
-									<Camera
-										size={20}
-										aria-hidden="true"
-									/>
-									<span>Ambil Foto {filledCount}/2</span>
-								</button>
-							) : (
-								<button
-									type="button"
-									onClick={() => startAutoCapture(photos)}
-									disabled={!canCapture}
-									className="rb-btn rb-btn-secondary rb-btn-lg w-full"
-								>
-									<RotateCcw
-										size={20}
-										aria-hidden="true"
-									/>
-									<span>Foto Ulang Semua</span>
-								</button>
-							)}
+						<Button
+							variant="primary"
+							size="lg"
+							onClick={onViewResult}
+							disabled={filledCount < 2 || isCapturing}
+							className="w-full"
+						>
+							Lihat Hasil Foto
+						</Button>
+					</div>
+				</section>
 
-							<button
-								type="button"
-								onClick={onViewResult}
-								disabled={filledCount < 2 || isCapturing}
-								className="rb-btn rb-btn-primary rb-btn-lg w-full"
+				<section className="min-w-0 lg:order-1 lg:col-span-3">
+					<div className="rb-card p-4 lg:p-5">
+						<h2 className="rb-label mb-3">Pengaturan</h2>
+
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+							<div>
+								<p
+									id="capture-countdown-label"
+									className="mb-2 font-mono text-xs font-bold tracking-wider text-rb-content-secondary uppercase"
+								>
+									Countdown
+								</p>
+								<div
+									role="group"
+									aria-labelledby="capture-countdown-label"
+									className="grid grid-cols-3 gap-2"
+								>
+									{DELAY_OPTIONS.map((seconds) => (
+										<ToggleChip
+											key={seconds}
+											active={delaySeconds === seconds}
+											disabled={isCapturing}
+											onClick={() => onSelectDelay(seconds)}
+										>
+											<span>{seconds}</span>
+											<span className="sr-only"> detik</span>
+										</ToggleChip>
+									))}
+								</div>
+							</div>
+
+							<div>
+								<p
+									id="capture-mirror-label"
+									className="mb-2 font-mono text-xs font-bold tracking-wider text-rb-content-secondary uppercase"
+								>
+									Mirror
+								</p>
+								<div
+									role="group"
+									aria-labelledby="capture-mirror-label"
+									className="grid grid-cols-2 gap-2"
+								>
+									<ToggleChip
+										active={isMirrored}
+										disabled={isCapturing}
+										onClick={() => onToggleMirror(true)}
+									>
+										ON
+									</ToggleChip>
+									<ToggleChip
+										active={!isMirrored}
+										disabled={isCapturing}
+										onClick={() => onToggleMirror(false)}
+									>
+										OFF
+									</ToggleChip>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section className="min-w-0 pb-12 lg:order-3 lg:col-span-3">
+					<h2 className="rb-label mb-2 text-center lg:text-left">Preview Frame</h2>
+
+					<div className="mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:max-w-none">
+						<div className="border-[3px] border-rb-black bg-rb-white p-2">
+							<FramePreview
+								frame={frame}
+								photos={photos}
+							/>
+						</div>
+
+						<div className="mt-3 grid grid-cols-2 gap-2">
+							<Button
+								variant="secondary"
+								size="sm"
+								onClick={() => startRetake(0)}
+								disabled={photos[0] === null || isCapturing || !canCapture}
 							>
-								Lihat Hasil Foto
-							</button>
-						</div>
-					</section>
-
-					<section className="min-w-0 lg:order-1 lg:col-span-3">
-						<div className="rb-card p-4 lg:p-5">
-							<h2 className="rb-label mb-3">Pengaturan</h2>
-
-							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-								<div>
-									<p
-										id="capture-countdown-label"
-										className="mb-2 font-mono text-xs font-bold tracking-wider text-rb-content-secondary uppercase"
-									>
-										Countdown
-									</p>
-									<div
-										role="group"
-										aria-labelledby="capture-countdown-label"
-										className="grid grid-cols-3 gap-2"
-									>
-										{DELAY_OPTIONS.map((seconds) => {
-											const isActive = delaySeconds === seconds;
-
-											return (
-												<button
-													key={seconds}
-													type="button"
-													data-active={isActive ? 'true' : 'false'}
-													aria-pressed={isActive}
-													disabled={isCapturing}
-													onClick={() => onSelectDelay(seconds)}
-													className="rb-chip min-h-[44px] min-w-[44px] border-[3px] px-2 text-sm font-bold"
-												>
-													<span>{seconds}</span>
-													<span className="sr-only"> detik</span>
-												</button>
-											);
-										})}
-									</div>
-								</div>
-
-								<div>
-									<p
-										id="capture-mirror-label"
-										className="mb-2 font-mono text-xs font-bold tracking-wider text-rb-content-secondary uppercase"
-									>
-										Mirror
-									</p>
-									<div
-										role="group"
-										aria-labelledby="capture-mirror-label"
-										className="grid grid-cols-2 gap-2"
-									>
-										<button
-											type="button"
-											data-active={isMirrored ? 'true' : 'false'}
-											aria-pressed={isMirrored}
-											disabled={isCapturing}
-											onClick={() => onToggleMirror(true)}
-											className="rb-chip min-h-[44px] min-w-[44px] border-[3px] px-2 text-sm font-bold"
-										>
-											ON
-										</button>
-										<button
-											type="button"
-											data-active={!isMirrored ? 'true' : 'false'}
-											aria-pressed={!isMirrored}
-											disabled={isCapturing}
-											onClick={() => onToggleMirror(false)}
-											className="rb-chip min-h-[44px] min-w-[44px] border-[3px] px-2 text-sm font-bold"
-										>
-											OFF
-										</button>
-									</div>
-								</div>
-							</div>
-						</div>
-					</section>
-
-					<section className="min-w-0 lg:order-3 lg:col-span-3">
-						<h2 className="rb-label mb-2 text-center lg:text-left">Preview Frame</h2>
-
-						<div className="mx-auto w-full max-w-[260px] sm:max-w-[300px] lg:max-w-none">
-							<div className="border-[3px] border-rb-black bg-rb-white p-2">
-								<FramePreview
-									frame={frame}
-									photos={photos}
+								<RotateCcw
+									aria-hidden="true"
+									className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4"
 								/>
-							</div>
-
-							<div className="mt-3 grid grid-cols-2 gap-2">
-								<button
-									type="button"
-									onClick={() => startRetake(0)}
-									disabled={photos[0] === null || isCapturing || !canCapture}
-									className="rb-btn rb-btn-secondary min-h-[44px] gap-1.5 px-2 py-2 text-xs tracking-[0.5px] whitespace-nowrap"
-								>
-									<RotateCcw
-										size={14}
-										aria-hidden="true"
-									/>
-									<span>Retake 1</span>
-								</button>
-								<button
-									type="button"
-									onClick={() => startRetake(1)}
-									disabled={photos[1] === null || isCapturing || !canCapture}
-									className="rb-btn rb-btn-secondary min-h-[44px] gap-1.5 px-2 py-2 text-xs tracking-[0.5px] whitespace-nowrap"
-								>
-									<RotateCcw
-										size={14}
-										aria-hidden="true"
-									/>
-									<span>Retake 2</span>
-								</button>
-							</div>
+								<span>Retake 1</span>
+							</Button>
+							<Button
+								variant="secondary"
+								size="sm"
+								onClick={() => startRetake(1)}
+								disabled={photos[1] === null || isCapturing || !canCapture}
+							>
+								<RotateCcw
+									aria-hidden="true"
+									className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4"
+								/>
+								<span>Retake 2</span>
+							</Button>
 						</div>
-					</section>
-				</div>
-			</main>
-		</div>
+					</div>
+				</section>
+			</div>
+		</ScreenLayout>
 	);
 };
